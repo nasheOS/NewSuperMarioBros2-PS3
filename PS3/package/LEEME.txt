@@ -23,3 +23,10 @@ el primer arranque.
 Regenerar: PS3\package\make_package_ps3.py + fix_sfo_layout.py (usan las
 herramientas del SDK en C:\usr\local\cell). Fuentes del build: PS3\build_ps3.bat
 y PS3\VS2012\NSMB2_PS3.sln (SNC Release|PS3).
+
+3) NSMB2-PS3-HFW.pkg  (403.207.744 bytes) — PARA HFW/HEN
+   PKG homebrew (pkg.py de PSDK3v2 + EBOOT firmado estilo retail con scetool).
+   El PKG oficial NPDRM da error 80010009 al iniciar en HFW/HEN (licencia NPDRM);
+   esta variante es la que instala/juega en HFW+HEN y CFW.
+   Regenerar: PS3\package\build_hfw_pkg.py (usa python2.7 de PSDK3v2 y pkg_chunk.py,
+   copia de pkg.py con cifrado por streaming para archivos grandes).
