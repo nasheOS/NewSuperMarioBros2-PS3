@@ -1,0 +1,40 @@
+# Runtime source selection for the PS3 PPU target (paths relative to repository root).
+# This manifest is a source-selection checklist, not a ready-to-link generated build.
+Source/runtime/main.cpp
+Source/runtime/core/diag_ps3.cpp
+Source/runtime/core/dump.cpp
+Source/runtime/core/loader.cpp
+Source/runtime/core/log_ps3.cpp
+Source/runtime/core/mem.cpp
+Source/runtime/core/os_ps3.cpp
+Source/runtime/core/pool_ps3.cpp
+Source/runtime/core/profiler.cpp
+Source/runtime/core/watchdog.cpp
+Source/runtime/core/dispatch.cpp
+Source/runtime/audio/dsp_hle.cpp
+PS3/Port/src/frontend_ps3_runtime.cpp
+PS3/Port/src/frontend_ps3.cpp
+PS3/Port/src/audio_ps3.cpp
+PS3/Port/src/audio_resampler_ps3.cpp
+PS3/Port/src/gpu_ps3.cpp
+Source/runtime/video/gpu_stub_ps3.cpp
+Source/runtime/video/lighting.cpp
+Source/runtime/video/pica.cpp
+Source/runtime/video/raster.cpp
+Source/runtime/video/shader.cpp
+Source/runtime/video/shader_flat.cpp
+Source/runtime/video/texture.cpp
+Source/runtime/video/transfer.cpp
+Source/runtime/hle/apt.cpp
+Source/runtime/hle/dsp.cpp
+Source/runtime/hle/fs.cpp
+Source/runtime/hle/gsp.cpp
+Source/runtime/hle/service.cpp
+Source/runtime/hle/system.cpp
+Source/runtime/kernel/kernel.cpp
+Source/runtime/kernel/lock_spin.cpp
+Source/runtime/kernel/snd_queue_guard.cpp
+Source/runtime/kernel/svc.cpp
+# Generated/nsmb2-eur-pc/*.c or *.cpp must be produced locally from the user's own legally obtained game dump.
+# Exclude: core/os.cpp, core/log.cpp, core/diag.cpp, core/pool.cpp, frontend_pc.cpp,
+# frontend_xbox.cpp, video/gpu.cpp, and the PS3 GPU software stub when linking the software PICA path.

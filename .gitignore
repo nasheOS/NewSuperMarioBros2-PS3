@@ -1,0 +1,22 @@
+# Datos del juego y codigo generado (propios de cada usuario)
+GameData/*
+!GameData/README.txt
+Generated/*
+!Generated/README.txt
+Reference/clockwork-*/
+Tools/recomp/
+Tools/upstream/
+
+# Artefactos de build PS3
+PS3/build/
+PS3/package/PS3_GAME/
+PS3/package/pkg_root/
+PS3/package/*.pkg
+PS3/package/*.zip
+PS3/VS2012/PS3_PPU_*/
+*.obj
+*.o
+*.elf
+*.self
+*.log
+*.lastbuildstate

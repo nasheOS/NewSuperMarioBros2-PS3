@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="Windows-1252"?>
+<Project DefaultTargets="Build" ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="SNC Debug|PS3"><Configuration>SNC Debug</Configuration><Platform>PS3</Platform></ProjectConfiguration>
+    <ProjectConfiguration Include="SNC Release|PS3"><Configuration>SNC Release</Configuration><Platform>PS3</Platform></ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals"><ProjectGuid>{5D88F7E1-2C0A-4E18-9F47-8C9C6F3B2A11}</ProjectGuid><Keyword>Win32Proj</Keyword><RootNamespace>NSMB2_PS3</RootNamespace></PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='SNC Debug|PS3'" Label="Configuration"><ConfigurationType>Application</ConfigurationType><PlatformToolset>SNC</PlatformToolset></PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='SNC Release|PS3'" Label="Configuration"><ConfigurationType>Application</ConfigurationType><PlatformToolset>SNC</PlatformToolset></PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <PropertyGroup>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='SNC Debug|PS3'">PS3_PPU_Debug_SNC\</OutDir>
+    <IntDir Condition="'$(Configuration)|$(Platform)'=='SNC Debug|PS3'">PS3_PPU_Debug_SNC\</IntDir>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='SNC Release|PS3'">PS3_PPU_Release_SNC\</OutDir>
+    <IntDir Condition="'$(Configuration)|$(Platform)'=='SNC Release|PS3'">PS3_PPU_Release_SNC\</IntDir>
+  </PropertyGroup>
+<ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='SNC Debug|PS3'">
+    <ClCompile>
+      <AdditionalOptions>-Xc+=rtti --multibyte_chars %(AdditionalOptions)</AdditionalOptions>
+      <AdditionalIncludeDirectories>$(SCE_PS3_ROOT)\target\ppu\include;$(SCE_PS3_ROOT)\target\common\include;$(SN_PS3_PATH)\ppu\include\sn;$(ProjectDir)..\..\Source\runtime;$(ProjectDir)..\..\Source\runtime\core;$(ProjectDir)..\..\Source\runtime\include;$(ProjectDir)..\Port\include;$(ProjectDir)..\..\Generated\nsmb2-eur-pc;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PrecompiledHeaderOutputFile>
+      </PrecompiledHeaderOutputFile>
+      <ForcedIncludeFiles>%(ForcedIncludeFiles)</ForcedIncludeFiles>
+      <GenerateDebugInformation>true</GenerateDebugInformation><RuntimeTypeInfo>true</RuntimeTypeInfo>
+      <PreprocessorDefinitions>SN_TARGET_PS3;_PS3;__CELLOS_LV2__;__SNC__;_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <Link>
+      <AdditionalOptions>-Wl,--strip-unused %(AdditionalOptions)</AdditionalOptions>
+      <AdditionalDependencies>-lgcm_cmd;-lgcm_sys_stub;-lsysmodule_stub;-lm;-lsysutil_stub;-lio_stub;-lfs_stub;-laudio_stub;-lsyscall;-lc;%(AdditionalDependencies)</AdditionalDependencies>
+      <IgnoreAllDefaultLibraries>false</IgnoreAllDefaultLibraries>
+      <RandomizedBaseAddress>false</RandomizedBaseAddress>
+      <DataExecutionPrevention>
+      </DataExecutionPrevention>
+    </Link>
+      <PostBuildEvent><Command>if not exist "$(ProjectDir)..\build\package\USRDIR" mkdir "$(ProjectDir)..\build\package\USRDIR"
+copy /y "$(TargetDir)$(TargetName).self" "$(ProjectDir)..\build\package\USRDIR\EBOOT.BIN"</Command></PostBuildEvent>
+  </ItemDefinitionGroup>
+<ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='SNC Release|PS3'">
+    <ClCompile>
+      <AdditionalIncludeDirectories>$(SCE_PS3_ROOT)\target\ppu\include;$(SCE_PS3_ROOT)\target\common\include;$(SN_PS3_PATH)\ppu\include\sn;$(ProjectDir)..\..\Source\runtime;$(ProjectDir)..\..\Source\runtime\core;$(ProjectDir)..\..\Source\runtime\include;$(ProjectDir)..\Port\include;$(ProjectDir)..\..\Generated\nsmb2-eur-pc;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PrecompiledHeaderOutputFile>
+      </PrecompiledHeaderOutputFile>
+      <ForcedIncludeFiles>%(ForcedIncludeFiles)</ForcedIncludeFiles>
+      <OptimizationLevel>Level2</OptimizationLevel><AdditionalOptions>-Xc+=rtti %(AdditionalOptions)</AdditionalOptions>
+      <PreprocessorDefinitions>SN_TARGET_PS3;_PS3;__CELLOS_LV2__;__SNC__;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <Link>
+      <AdditionalOptions>-Wl,--strip-unused %(AdditionalOptions)</AdditionalOptions>
+      <AdditionalDependencies>-lgcm_cmd;-lgcm_sys_stub;-lsysmodule_stub;-lm;-lsysutil_stub;-lio_stub;-lfs_stub;-laudio_stub;-lsyscall;-lc;%(AdditionalDependencies)</AdditionalDependencies>
+      <IgnoreAllDefaultLibraries>false</IgnoreAllDefaultLibraries>
+      <RandomizedBaseAddress>false</RandomizedBaseAddress>
+      <DataExecutionPrevention>
+      </DataExecutionPrevention>
+    </Link>
+      <PostBuildEvent><Command>if not exist "$(ProjectDir)..\build\package\USRDIR" mkdir "$(ProjectDir)..\build\package\USRDIR"
+copy /y "$(TargetDir)$(TargetName).self" "$(ProjectDir)..\build\package\USRDIR\EBOOT.BIN"</Command></PostBuildEvent>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="..\..\Source\runtime\core\diag_ps3.cpp" />
+    <ClCompile Include="..\..\Source\runtime\core\dispatch.cpp" />
+    <ClCompile Include="..\..\Source\runtime\core\dump.cpp" />
+    <ClCompile Include="..\..\Source\runtime\core\loader.cpp" />
+    <ClCompile Include="..\..\Source\runtime\core\log_ps3.cpp" />
+    <ClCompile Include="..\..\Source\runtime\core\mem.cpp" />
+    <ClCompile Include="..\..\Source\runtime\core\os_ps3.cpp" />
+    <ClCompile Include="..\..\Source\runtime\core\pool_ps3.cpp" />
+    <ClCompile Include="..\..\Source\runtime\core\profiler.cpp" />
+    <ClCompile Include="..\..\Source\runtime\core\watchdog.cpp" />
+    <ClCompile Include="..\..\Source\runtime\kernel\kernel.cpp" />
+    <ClCompile Include="..\..\Source\runtime\kernel\lock_spin.cpp" />
+    <ClCompile Include="..\..\Source\runtime\kernel\snd_queue_guard.cpp" />
+    <ClCompile Include="..\..\Source\runtime\kernel\svc.cpp" />
+    <ClCompile Include="..\..\Source\runtime\hle\apt.cpp" />
+    <ClCompile Include="..\..\Source\runtime\hle\dsp.cpp" />
+    <ClCompile Include="..\..\Source\runtime\hle\fs.cpp" />
+    <ClCompile Include="..\..\Source\runtime\hle\gsp.cpp" />
+    <ClCompile Include="..\..\Source\runtime\hle\service.cpp" />
+    <ClCompile Include="..\..\Source\runtime\hle\system.cpp" />
+    <ClCompile Include="..\..\Source\runtime\video\gpu_shader.cpp" />
+    <ClCompile Include="..\..\Source\runtime\video\gpu_stub_ps3.cpp" />
+    <ClCompile Include="..\..\Source\runtime\video\lighting.cpp" />
+    <ClCompile Include="..\..\Source\runtime\video\pica.cpp" />
+    <ClCompile Include="..\..\Source\runtime\video\raster.cpp" />
+    <ClCompile Include="..\..\Source\runtime\video\shader.cpp" />
+    <ClCompile Include="..\..\Source\runtime\video\shader_flat.cpp" />
+    <ClCompile Include="..\..\Source\runtime\video\texture.cpp" />
+    <ClCompile Include="..\..\Source\runtime\video\transfer.cpp" />
+    <ClCompile Include="..\..\Source\runtime\audio\dsp_hle.cpp" />
+    <ClCompile Include="..\..\Source\runtime\main.cpp" />
+    <ClCompile Include="..\Port\src\audio_ps3.cpp" />
+    <ClCompile Include="..\Port\src\audio_resampler_ps3.cpp" />
+    <ClCompile Include="..\Port\src\frontend_ps3.cpp" />
+    <ClCompile Include="..\Port\src\frontend_ps3_runtime.cpp" />
+    <ClCompile Include="..\Port\src\gpu_ps3.cpp" />
+    <ClCompile Include="..\Port\src\ps3_process_param.c" />
+    <ClCompile Include="..\..\Generated\nsmb2-eur-pc\lookup.c"><AdditionalOptions>-Xc+=c99 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <ClCompile Include="..\..\Generated\nsmb2-eur-pc\recomp_0010.c"><AdditionalOptions>-Xc+=c99 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <ClCompile Include="..\..\Generated\nsmb2-eur-pc\recomp_0011.c"><AdditionalOptions>-Xc+=c99 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <ClCompile Include="..\..\Generated\nsmb2-eur-pc\recomp_0012.c"><AdditionalOptions>-Xc+=c99 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <ClCompile Include="..\..\Generated\nsmb2-eur-pc\recomp_0013.c"><AdditionalOptions>-Xc+=c99 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <ClCompile Include="..\..\Generated\nsmb2-eur-pc\recomp_0014.c"><AdditionalOptions>-Xc+=c99 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <ClCompile Include="..\..\Generated\nsmb2-eur-pc\recomp_0015.c"><AdditionalOptions>-Xc+=c99 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <ClCompile Include="..\..\Generated\nsmb2-eur-pc\recomp_0016.c"><AdditionalOptions>-Xc+=c99 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <ClCompile Include="..\..\Generated\nsmb2-eur-pc\recomp_0017.c"><AdditionalOptions>-Xc+=c99 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <ClCompile Include="..\..\Generated\nsmb2-eur-pc\recomp_0018.c"><AdditionalOptions>-Xc+=c99 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <ClCompile Include="..\..\Generated\nsmb2-eur-pc\recomp_0019.c"><AdditionalOptions>-Xc+=c99 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <ClCompile Include="..\..\Generated\nsmb2-eur-pc\recomp_001a.c"><AdditionalOptions>-Xc+=c99 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <ClCompile Include="..\..\Generated\nsmb2-eur-pc\recomp_001b.c"><AdditionalOptions>-Xc+=c99 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <ClCompile Include="..\..\Generated\nsmb2-eur-pc\recomp_001c.c"><AdditionalOptions>-Xc+=c99 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <ClCompile Include="..\..\Generated\nsmb2-eur-pc\recomp_001d.c"><AdditionalOptions>-Xc+=c99 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <ClCompile Include="..\..\Generated\nsmb2-eur-pc\recomp_001e.c"><AdditionalOptions>-Xc+=c99 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <ClCompile Include="..\..\Generated\nsmb2-eur-pc\recomp_001f.c"><AdditionalOptions>-Xc+=c99 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <ClCompile Include="..\..\Generated\nsmb2-eur-pc\recomp_0020.c"><AdditionalOptions>-Xc+=c99 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <ClCompile Include="..\..\Generated\nsmb2-eur-pc\recomp_0021.c"><AdditionalOptions>-Xc+=c99 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <ClCompile Include="..\..\Generated\nsmb2-eur-pc\recomp_0022.c"><AdditionalOptions>-Xc+=c99 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <ClCompile Include="..\..\Generated\nsmb2-eur-pc\recomp_0023.c"><AdditionalOptions>-Xc+=c99 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <ClCompile Include="..\..\Generated\nsmb2-eur-pc\recomp_0024.c"><AdditionalOptions>-Xc+=c99 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <ClCompile Include="..\..\Generated\nsmb2-eur-pc\recomp_0025.c"><AdditionalOptions>-Xc+=c99 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <ClCompile Include="..\..\Generated\nsmb2-eur-pc\recomp_0026.c"><AdditionalOptions>-Xc+=c99 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <ClCompile Include="..\..\Generated\nsmb2-eur-pc\recomp_0027.c"><AdditionalOptions>-Xc+=c99 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <ClCompile Include="..\..\Generated\nsmb2-eur-pc\recomp_0028.c"><AdditionalOptions>-Xc+=c99 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <ClCompile Include="..\..\Generated\nsmb2-eur-pc\recomp_0029.c"><AdditionalOptions>-Xc+=c99 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <ClCompile Include="..\..\Generated\nsmb2-eur-pc\recomp_002a.c"><AdditionalOptions>-Xc+=c99 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <ClCompile Include="..\..\Generated\nsmb2-eur-pc\recomp_002b.c"><AdditionalOptions>-Xc+=c99 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <ClCompile Include="..\..\Generated\nsmb2-eur-pc\recomp_002c.c"><AdditionalOptions>-Xc+=c99 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <ClCompile Include="..\..\Generated\nsmb2-eur-pc\recomp_002d.c"><AdditionalOptions>-Xc+=c99 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <ClCompile Include="..\..\Generated\nsmb2-eur-pc\recomp_002e.c"><AdditionalOptions>-Xc+=c99 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <ClCompile Include="..\..\Generated\nsmb2-eur-pc\recomp_002f.c"><AdditionalOptions>-Xc+=c99 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <ClCompile Include="..\..\Generated\nsmb2-eur-pc\recomp_0030.c"><AdditionalOptions>-Xc+=c99 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <ClCompile Include="..\..\Generated\nsmb2-eur-pc\recomp_0031.c"><AdditionalOptions>-Xc+=c99 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <ClCompile Include="..\..\Generated\nsmb2-eur-pc\recomp_0032.c"><AdditionalOptions>-Xc+=c99 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <ClCompile Include="..\..\Generated\nsmb2-eur-pc\recomp_0033.c"><AdditionalOptions>-Xc+=c99 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <ClCompile Include="..\..\Generated\nsmb2-eur-pc\recomp_0034.c"><AdditionalOptions>-Xc+=c99 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <ClCompile Include="..\..\Generated\nsmb2-eur-pc\recomp_0035.c"><AdditionalOptions>-Xc+=c99 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <ClCompile Include="..\..\Generated\nsmb2-eur-pc\recomp_0036.c"><AdditionalOptions>-Xc+=c99 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <ClCompile Include="..\..\Generated\nsmb2-eur-pc\recomp_0037.c"><AdditionalOptions>-Xc+=c99 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <ClCompile Include="..\..\Generated\nsmb2-eur-pc\recomp_0038.c"><AdditionalOptions>-Xc+=c99 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <ClCompile Include="..\..\Generated\nsmb2-eur-pc\recomp_0039.c"><AdditionalOptions>-Xc+=c99 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <ClCompile Include="..\..\Generated\nsmb2-eur-pc\recomp_003a.c"><AdditionalOptions>-Xc+=c99 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <ClCompile Include="..\..\Generated\nsmb2-eur-pc\recomp_003b.c"><AdditionalOptions>-Xc+=c99 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <ClCompile Include="..\..\Generated\nsmb2-eur-pc\recomp_003c.c"><AdditionalOptions>-Xc+=c99 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <ClCompile Include="..\..\Generated\nsmb2-eur-pc\recomp_003d.c"><AdditionalOptions>-Xc+=c99 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <ClCompile Include="..\..\Generated\nsmb2-eur-pc\recomp_003e.c"><AdditionalOptions>-Xc+=c99 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <ClCompile Include="..\..\Generated\nsmb2-eur-pc\recomp_003f.c"><AdditionalOptions>-Xc+=c99 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <ClCompile Include="..\..\Generated\nsmb2-eur-pc\recomp_0040.c"><AdditionalOptions>-Xc+=c99 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <ClCompile Include="..\..\Generated\nsmb2-eur-pc\recomp_0041.c"><AdditionalOptions>-Xc+=c99 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <ClCompile Include="..\..\Generated\nsmb2-eur-pc\recomp_0042.c"><AdditionalOptions>-Xc+=c99 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <ClCompile Include="..\..\Generated\nsmb2-eur-pc\recomp_0043.c"><AdditionalOptions>-Xc+=c99 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <ClCompile Include="..\..\Generated\nsmb2-eur-pc\recomp_0044.c"><AdditionalOptions>-Xc+=c99 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <ClCompile Include="..\..\Generated\nsmb2-eur-pc\recomp_0045.c"><AdditionalOptions>-Xc+=c99 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <ClCompile Include="..\..\Generated\nsmb2-eur-pc\recomp_0046.c"><AdditionalOptions>-Xc+=c99 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <ClCompile Include="..\..\Generated\nsmb2-eur-pc\recomp_0047.c"><AdditionalOptions>-Xc+=c99 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <ClCompile Include="..\..\Generated\nsmb2-eur-pc\recomp_0048.c"><AdditionalOptions>-Xc+=c99 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <ClCompile Include="..\..\Generated\nsmb2-eur-pc\recomp_0049.c"><AdditionalOptions>-Xc+=c99 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <ClCompile Include="..\..\Generated\nsmb2-eur-pc\recomp_004a.c"><AdditionalOptions>-Xc+=c99 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <ClCompile Include="..\..\Generated\nsmb2-eur-pc\recomp_004b.c"><AdditionalOptions>-Xc+=c99 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <ClCompile Include="..\..\Generated\nsmb2-eur-pc\recomp_004c.c"><AdditionalOptions>-Xc+=c99 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <ClCompile Include="..\..\Generated\nsmb2-eur-pc\recomp_004d.c"><AdditionalOptions>-Xc+=c99 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <ClCompile Include="..\..\Generated\nsmb2-eur-pc\recomp_004e.c"><AdditionalOptions>-Xc+=c99 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <ClCompile Include="..\..\Generated\nsmb2-eur-pc\recomp_004f.c"><AdditionalOptions>-Xc+=c99 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <ClCompile Include="..\..\Generated\nsmb2-eur-pc\recomp_0050.c"><AdditionalOptions>-Xc+=c99 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <ClCompile Include="..\..\Generated\nsmb2-eur-pc\recomp_0051.c"><AdditionalOptions>-Xc+=c99 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <ClCompile Include="..\..\Generated\nsmb2-eur-pc\recomp_0052.c"><AdditionalOptions>-Xc+=c99 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <ClCompile Include="..\..\Generated\nsmb2-eur-pc\recomp_0053.c"><AdditionalOptions>-Xc+=c99 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <ClCompile Include="..\..\Generated\nsmb2-eur-pc\recomp_0054.c"><AdditionalOptions>-Xc+=c99 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <ClCompile Include="..\..\Generated\nsmb2-eur-pc\recomp_0055.c"><AdditionalOptions>-Xc+=c99 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <ClCompile Include="..\..\Generated\nsmb2-eur-pc\recomp_0056.c"><AdditionalOptions>-Xc+=c99 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

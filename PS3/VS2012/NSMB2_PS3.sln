@@ -1,0 +1,16 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio 2012
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "NSMB2_PS3", "NSMB2_PS3.vcxproj", "{5D88F7E1-2C0A-4E18-9F47-8C9C6F3B2A11}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		SNC Debug|PS3 = SNC Debug|PS3
+		SNC Release|PS3 = SNC Release|PS3
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{5D88F7E1-2C0A-4E18-9F47-8C9C6F3B2A11}.SNC Debug|PS3.ActiveCfg = SNC Debug|PS3
+		{5D88F7E1-2C0A-4E18-9F47-8C9C6F3B2A11}.SNC Debug|PS3.Build.0 = SNC Debug|PS3
+		{5D88F7E1-2C0A-4E18-9F47-8C9C6F3B2A11}.SNC Release|PS3.ActiveCfg = SNC Release|PS3
+		{5D88F7E1-2C0A-4E18-9F47-8C9C6F3B2A11}.SNC Release|PS3.Build.0 = SNC Release|PS3
+	EndGlobalSection
+EndGlobal
