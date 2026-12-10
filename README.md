@@ -6,7 +6,7 @@ PPU de **SN Systems (`ps3ppusnc`)**, con **Visual Studio 2012 + ProDG** como IDE
 Basado en el proyecto [NewSuperMarioBros2-X360](https://github.com/Okxmir) (PC/Xbox 360);
 misma filosofía: conservar el código recompilado del juego y cambiar solo la capa de plataforma.
 
-![Mundo 1-2](screenshots/01-world-1-2-underground.jpg)
+![Mapa del Mundo 1](screenshots/02-world-1-map.jpg)
 
 ## Estado
 
