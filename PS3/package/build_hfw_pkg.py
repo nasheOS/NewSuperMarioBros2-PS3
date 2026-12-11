@@ -2,7 +2,7 @@ import os, shutil, subprocess, zipfile
 
 ROOT = r'C:\Users\Usuario\Downloads\NewSuperMarioBros2-X360'
 CONTENT_ID = 'UP0002-NPEB90002_00-NSMB2PS3PORT0001'
-KLIC = '8dd08eaed50448760000000000000000'
+KLIC = '00000000000000000000000000000000'  # FREE: el kernel descifra con klicensee cero (pkg.py)
 SCETOOL = r'C:\PSDK3v2\ps3dev\bin\scetool.exe'
 PY2 = r'C:\PSDK3v2\MinGW\Python27\python.exe'
 PSDKBIN = r'C:\PSDK3v2\ps3dev\bin'
