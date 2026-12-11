@@ -2,6 +2,7 @@ import os, shutil, subprocess, zipfile
 
 ROOT = r'C:\Users\Usuario\Downloads\NewSuperMarioBros2-X360'
 CONTENT_ID = 'UP0002-NPEB90002_00-NSMB2PS3PORT0001'
+KLIC = '8dd08eaed50448760000000000000000'
 SCETOOL = r'C:\PSDK3v2\ps3dev\bin\scetool.exe'
 PY2 = r'C:\PSDK3v2\MinGW\Python27\python.exe'
 PSDKBIN = r'C:\PSDK3v2\ps3dev\bin'
@@ -22,11 +23,13 @@ shutil.copy2(cxi, os.path.join(pkgdir, 'USRDIR', 'NSMB2-EUR.cxi'))
 
 eb = os.path.join(pkgdir, 'USRDIR', 'EBOOT.BIN')
 cmd = [SCETOOL, '-0', 'SELF', '-2', '0A', '-3', '1010000001000003', '-4', '01000002',
-       '-5', 'APP', '-6', '0003004100000000', '-7', 'TRUE', '-A', '0001000100000000', '-e', elf, eb]
+       '-5', 'NPDRM', '-6', '0003004100000000', '-7', 'TRUE', '-A', '0001000100000000',
+       '-b', 'FREE', '-c', 'EXEC', '-f', CONTENT_ID, '-l', KLIC, '-g', 'EBOOT.BIN', '-j', 'TRUE',
+       '-e', elf, eb]
 r = subprocess.run(cmd, cwd=PSDKBIN, capture_output=True, text=True)
-print('scetool rc=', r.returncode)
+print('scetool NPDRM rc=', r.returncode, (r.stdout + r.stderr)[:800])
 assert r.returncode == 0 and os.path.exists(eb)
-print('EBOOT fake-signed:', os.path.getsize(eb))
+print('EBOOT NPDRM fake-signed:', os.path.getsize(eb))
 
 outpkg = os.path.join(ROOT, r'PS3\package\NSMB2-PS3-HFW.pkg')
 env = dict(os.environ)
@@ -34,12 +37,9 @@ env['PYTHONPATH'] = PSDKBIN
 r = subprocess.run([PY2, CHUNK, '-c', CONTENT_ID, 'pkg_hfw/', outpkg],
                    cwd=os.path.join(ROOT, r'PS3\package'), capture_output=True, text=True, env=env)
 print('pkg_chunk rc=', r.returncode)
-print((r.stdout + r.stderr)[:2500])
+print((r.stdout + r.stderr).decode('cp1252', errors='replace')[:1500] if isinstance(r.stdout, bytes) else (str(r.stdout) + str(r.stderr))[:1500])
 if os.path.exists(outpkg):
     print('HFW PKG:', os.path.getsize(outpkg), open(outpkg, 'rb').read(4))
-    r = subprocess.run([PY2, CHUNK, '-l', outpkg], capture_output=True, text=True, env=env)
-    print('--- pkg list (verificacion) ---')
-    print((r.stdout + r.stderr)[:3000])
 
 shutil.copy2(eb, os.path.join(game, 'USRDIR', 'EBOOT.BIN'))
 out = os.path.join(ROOT, r'PS3\package\NSMB2-PS3-PS3_GAME.zip')
