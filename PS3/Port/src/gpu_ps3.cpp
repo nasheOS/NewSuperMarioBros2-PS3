@@ -55,31 +55,54 @@ bool init(uint32_t width, uint32_t height) {
     // Keep the active output resolution where possible; the framebuffer format is X8R8G8B8.
     CellVideoOutState state;
     memset(&state, 0, sizeof(state));
+    LOG("gpu_ps3: cellVideoOutGetState...");
     rc = cellVideoOutGetState(CELL_VIDEO_OUT_PRIMARY, 0, &state);
+    LOG("gpu_ps3: GetState rc=%08x resId=%u", (unsigned)rc, (unsigned)state.displayMode.resolutionId);
     if (rc == CELL_VIDEO_OUT_SUCCEEDED) {
+        CellVideoOutConfiguration cur;
+        memset(&cur, 0, sizeof(cur));
+        int grc = cellVideoOutGetConfiguration(CELL_VIDEO_OUT_PRIMARY, &cur, 0);
+        LOG("gpu_ps3: getConfig rc=%08x resId=%u fmt=%u aspect=%u pitch=%u", (unsigned)grc,
+            (unsigned)cur.resolutionId, (unsigned)cur.format, (unsigned)cur.aspect, (unsigned)cur.pitch);
         CellVideoOutConfiguration config;
         memset(&config, 0, sizeof(config));
         config.resolutionId = state.displayMode.resolutionId;  // modo nativo actual, sin forzar
         config.format = CELL_VIDEO_OUT_BUFFER_COLOR_FORMAT_X8R8G8B8;
-        config.aspect = CELL_VIDEO_OUT_ASPECT_16_9;
+        config.aspect = state.displayMode.aspect;  // aspect real (16_9 forzado colgaba en 480p)
         config.pitch = g_pitch;
-        int crc = cellVideoOutConfigure(CELL_VIDEO_OUT_PRIMARY, &config, 0, 0);
-        LOG("gpu_ps3: cellVideoOutConfigure rc=%08x pitch=%u", (unsigned)crc, (unsigned)g_pitch);
+        bool same = grc == CELL_VIDEO_OUT_SUCCEEDED && cur.resolutionId == config.resolutionId &&
+                    cur.format == config.format && cur.aspect == config.aspect && cur.pitch == config.pitch;
+        if (same) {
+            LOG("gpu_ps3: config ya vigente, se omite Configure");
+        } else {
+            LOG("gpu_ps3: cellVideoOutConfigure resId=%u aspect=%u pitch=%u...", (unsigned)config.resolutionId,
+                (unsigned)config.aspect, (unsigned)g_pitch);
+            int crc = cellVideoOutConfigure(CELL_VIDEO_OUT_PRIMARY, &config, 0, 0);
+            LOG("gpu_ps3: cellVideoOutConfigure rc=%08x", (unsigned)crc);
+        }
     }
 
     for (uint32_t i = 0; i < FB_COUNT; ++i) {
+        LOG("gpu_ps3: buffer %u memalign %u bytes...", (unsigned)i, (unsigned)g_map_bytes);
         g_fb[i] = (uint32_t *)memalign(1024 * 1024, g_map_bytes);
-        if (!g_fb[i]) { shutdown(); return false; }
+        if (!g_fb[i]) { LOG("gpu_ps3: buffer %u memalign FALLO", (unsigned)i); shutdown(); return false; }
         memset(g_fb[i], 0, g_map_bytes);
+        LOG("gpu_ps3: buffer %u cellGcmMapMainMemory...", (unsigned)i);
         rc = cellGcmMapMainMemory(g_fb[i], g_map_bytes, &g_offset[i]);
+        LOG("gpu_ps3: buffer %u MapMainMemory rc=%08x offset=%08x", (unsigned)i, (unsigned)rc, (unsigned)g_offset[i]);
         if (rc != CELL_OK) { shutdown(); return false; }
+        LOG("gpu_ps3: buffer %u cellGcmSetDisplayBuffer...", (unsigned)i);
         rc = cellGcmSetDisplayBuffer((uint8_t)i, g_offset[i], g_pitch, g_width, g_height);
+        LOG("gpu_ps3: buffer %u SetDisplayBuffer rc=%08x", (unsigned)i, (unsigned)rc);
         if (rc != CELL_OK) { shutdown(); return false; }
     }
     LOG("gpu_ps3: buffers registrados, primer flip");
     cellGcmSetFlipMode(CELL_GCM_DISPLAY_VSYNC);
+    LOG("gpu_ps3: cellGcmSetFlip(0)...");
     cellGcmSetFlip(0);
+    LOG("gpu_ps3: cellGcmFlush...");
     cellGcmFlush();
+    LOG("gpu_ps3: flush ok, esperando flip (timeout)...");
     // Poll con timeout en vez de SetWaitFlip (que puede esperar para siempre).
     for (int spin = 0; spin < 200 && cellGcmGetFlipStatus() != 0; spin++) sys_timer_usleep(1000);
     cellGcmResetFlipStatus();
