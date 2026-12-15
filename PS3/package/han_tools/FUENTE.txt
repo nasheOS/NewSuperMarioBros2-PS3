@@ -1,0 +1,3 @@
+ps3xploit_rifgen_edatresign.exe + cygwin1.dll
+Fuente: https://github.com/PS3Xploit/PS3xploit-resigner (-source/pre-compiled/windows)
+Re-firma PKGs DEBUG -> HAN para HFW/HEN (etHANol).

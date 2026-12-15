@@ -11,14 +11,16 @@ ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
 CONTENT_ID = 'UP0002-NPEB90002_00-NSMB2PS3PORT0001'
 PY2 = r'C:\PSDK3v2\MinGW\Python27\python.exe'
 PSDKBIN = r'C:\PSDK3v2\ps3dev\bin'
-RESIGN_SRC = r'C:\Users\Usuario\AppData\Local\Temp\opencode\ethx-resigner\source\pre-compiled\windows'
+RESIGN_SRC = os.path.join(HERE, 'han_tools')
 WORK = r'C:\Users\Usuario\AppData\Local\Temp\opencode\hanwork'
 
 cxi = os.path.join(ROOT, r'GameData\NSMB2-EUR\NSMB2-EUR.cxi')
 art = os.path.join(HERE, 'art')
 pkgdir = os.path.join(HERE, 'pkg_debug')
 CHUNK = os.path.join(HERE, 'pkg_chunk.py')
-dbg_eb = os.path.join(ROOT, r'PS3\build\EBOOT.BIN')  # SELF debug (Sony make_fself)
+dbg_eb = os.path.join(ROOT, r'PS3\build\package\USRDIR\EBOOT.BIN')  # salida VS2012 (PostBuild)
+if not os.path.exists(dbg_eb):
+    dbg_eb = os.path.join(ROOT, r'PS3\build\EBOOT.BIN')
 
 if os.path.isdir(pkgdir):
     shutil.rmtree(pkgdir)

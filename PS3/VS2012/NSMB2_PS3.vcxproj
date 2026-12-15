@@ -34,7 +34,8 @@
       </DataExecutionPrevention>
     </Link>
       <PostBuildEvent><Command>if not exist "$(ProjectDir)..\build\package\USRDIR" mkdir "$(ProjectDir)..\build\package\USRDIR"
-copy /y "$(TargetDir)$(TargetName).self" "$(ProjectDir)..\build\package\USRDIR\EBOOT.BIN"</Command></PostBuildEvent>
+copy /y "$(TargetDir)$(TargetName).self" "$(ProjectDir)..\build\package\USRDIR\EBOOT.BIN"
+python "$(ProjectDir)..\package\build_official_pkg.py"</Command></PostBuildEvent>
   </ItemDefinitionGroup>
 <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='SNC Release|PS3'">
     <ClCompile>
@@ -54,7 +55,8 @@ copy /y "$(TargetDir)$(TargetName).self" "$(ProjectDir)..\build\package\USRDIR\E
       </DataExecutionPrevention>
     </Link>
       <PostBuildEvent><Command>if not exist "$(ProjectDir)..\build\package\USRDIR" mkdir "$(ProjectDir)..\build\package\USRDIR"
-copy /y "$(TargetDir)$(TargetName).self" "$(ProjectDir)..\build\package\USRDIR\EBOOT.BIN"</Command></PostBuildEvent>
+copy /y "$(TargetDir)$(TargetName).self" "$(ProjectDir)..\build\package\USRDIR\EBOOT.BIN"
+python "$(ProjectDir)..\package\build_official_pkg.py"</Command></PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="..\..\Source\runtime\core\diag_ps3.cpp" />
