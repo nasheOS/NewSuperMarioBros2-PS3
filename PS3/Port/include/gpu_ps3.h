@@ -8,4 +8,6 @@ bool init(uint32_t width, uint32_t height);
 bool present_argb(const uint32_t *pixels, uint32_t width, uint32_t height, uint32_t pitch_bytes);
 void shutdown();
 bool ready();
+uint32_t width();
+uint32_t height();
 }

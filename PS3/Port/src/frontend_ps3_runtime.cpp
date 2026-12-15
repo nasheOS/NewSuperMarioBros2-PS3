@@ -29,9 +29,13 @@ void blit_scale(const std::vector<uint32_t> &src, int sw, int sh, int *unused, i
 void init() {
     g_screen[0].assign(TOP_WIDTH * SCREEN_HEIGHT, 0);
     g_screen[1].assign(BOTTOM_WIDTH * SCREEN_HEIGHT, 0);
+    LOG("frontend PS3: init pad...");
     if (!ps3frontend::init()) fatal("frontend PS3: cellPadInit falhou");
+    LOG("frontend PS3: init audio...");
     if (!ps3audio::init()) LOG("frontend PS3: audio indisponivel; continuando sem som");
+    LOG("frontend PS3: init RSX/scanout...");
     if (!ps3gpu::init(1280, 720)) fatal("frontend PS3: inicializacao RSX/scanout falhou");
+    LOG("frontend PS3: init completa");
 }
 Input input() {
     ps3frontend::Input p = ps3frontend::poll_input(); Input out;
