@@ -102,6 +102,12 @@ void init() {
 void commit(uint32_t addr, uint32_t size) {
     if (!size) return;
     if (uint64_t(addr) + size > SPACE) fatal("mem: regiao %08x+%08x fora da janela", addr, size);
+    static int s_big_commits = 0;
+    bool trace = false;
+#if defined(_PS3)
+    trace = size >= 0x100000 && s_big_commits < 2;
+    if (trace) s_big_commits++;
+#endif
     if (size >= 0x100000) LOG("mem: commit %08x+%08x comecando...", addr, size);
     uint32_t start = addr & ~(COMMIT_GRAIN - 1);
     uint64_t end = (uint64_t(addr) + size + COMMIT_GRAIN - 1) & ~uint64_t(COMMIT_GRAIN - 1);
@@ -112,14 +118,19 @@ void commit(uint32_t addr, uint32_t size) {
         {
             uint32_t page_index = uint32_t(a / COMMIT_GRAIN);
             sys_memory_t id = 0;
+            if (trace) LOG("mem: pagina %08x allocate_memory...", uint32_t(a));
             int rc = sys_mmapper_allocate_memory(COMMIT_GRAIN, SYS_MEMORY_PAGE_SIZE_64K, &id);
+            if (trace) LOG("mem: pagina %08x allocate rc=%08x id=%u", uint32_t(a), (unsigned)rc, (unsigned)id);
             if (rc != CELL_OK) fatal("mem: allocate_memory 64K falhou em %08x (%08x)", uint32_t(a), (unsigned)rc);
+            if (trace) LOG("mem: pagina %08x map_memory en %p...", uint32_t(a), (void *)recomp_gptr(uint32_t(a)));
             rc = sys_mmapper_map_memory((sys_addr_t)(uintptr_t)recomp_gptr(uint32_t(a)), id, SYS_MEMORY_ACCESS_RIGHT_ANY);  // 475: no existe _RW
+            if (trace) LOG("mem: pagina %08x map rc=%08x", uint32_t(a), (unsigned)rc);
             if (rc != CELL_OK) {
                 sys_mmapper_free_memory(id);
                 fatal("mem: map_memory falhou em %08x (%08x)", uint32_t(a), (unsigned)rc);
             }
             g_page_memory[page_index] = id;
+            if (trace) LOG("mem: pagina %08x memset...", uint32_t(a));
         }
 #elif defined(_XBOX)
         DWORD flags = MEM_COMMIT | MEM_LARGE_PAGES;
@@ -132,6 +143,7 @@ void commit(uint32_t addr, uint32_t size) {
         memset(recomp_gptr(uint32_t(a)), 0, COMMIT_GRAIN);
         set_bits(uint32_t(a), COMMIT_GRAIN, true);
     }
+    if (trace) LOG("mem: commit %08x+%08x ok", addr, size);
 }
 
 void decommit(uint32_t addr, uint32_t size) {
