@@ -35,36 +35,52 @@ void set_bits(uint32_t addr, uint32_t size, bool on) {
 }  // namespace
 
 void init() {
+    static bool s_inited = false;
+    if (s_inited) return;  // PS3 lo llama temprano desde main(); el resto es no-op
+    s_inited = true;
 #if defined(_PS3)
     g_page_memory = new sys_memory_t[MAPPER_PAGES];
     memset(g_page_memory, 0xFF, sizeof(sys_memory_t) * MAPPER_PAGES);
+    {
+        sys_memory_info_t mi;
+        memset(&mi, 0, sizeof(mi));
+        if (sys_memory_get_user_memory_size(&mi) == CELL_OK)
+            LOG("mem: user_mem total=%uKB free=%uKB", unsigned(mi.total_user_memory >> 10), unsigned(mi.available_user_memory >> 10));
+    }
     // La reserva contigua de 512 MiB puede fallar con 80010010 (ENOMEM) segun el
-    // estado del pool de VA de LV2: probar en trozos decrecientes (512/256/128/64 MiB).
+    // estado del pool de VA de LV2: probar en trozos decrecientes (512/256/128/64 MiB)
+    // y variantes de flags/alineacion (se loguea cada intento).
     {
         static const uint32_t sizes[4] = {0x20000000u, 0x10000000u, 0x08000000u, 0x04000000u};
+        static const uint64_t flagsets[3] = {SYS_MEMORY_PAGE_SIZE_64K, SYS_MEMORY_PAGE_SIZE_64K, 0};
+        static const uint32_t aligns[3] = {COMMIT_GRAIN, 0, 0};
         bool ok = false;
         for (int t = 0; t < 4 && !ok; t++) {
             uint32_t chunk = sizes[t];
             uint32_t n = uint32_t(SPACE / chunk);
             uint32_t shift = 0;
             while ((1u << shift) < chunk) shift++;
-            ok = true;
-            for (uint32_t i = 0; i < n; i++) {
-                sys_addr_t base = 0;
-                int rc = sys_mmapper_allocate_address((size_t)chunk, SYS_MEMORY_PAGE_SIZE_64K, COMMIT_GRAIN, &base);
-                if (rc != CELL_OK) {
-                    LOG("mem: allocate_address chunk %u de %u MiB falhou (%08x)", i, unsigned(chunk >> 20), (unsigned)rc);
-                    for (uint32_t j = 0; j < i; j++) sys_mmapper_free_address((sys_addr_t)(uintptr_t)recomp_mem_chunks[j]);
-                    ok = false;
-                    break;
+            for (int v = 0; v < 3 && !ok; v++) {
+                ok = true;
+                for (uint32_t i = 0; i < n; i++) {
+                    sys_addr_t base = 0;
+                    int rc = sys_mmapper_allocate_address((size_t)chunk, flagsets[v], (size_t)aligns[v], &base);
+                    if (rc != CELL_OK) {
+                        LOG("mem: allocAddr %uMiB chunk%u flags=%llx align=%x falhou (%08x)", unsigned(chunk >> 20), i,
+                            (unsigned long long)flagsets[v], (unsigned)aligns[v], (unsigned)rc);
+                        for (uint32_t j = 0; j < i; j++) sys_mmapper_free_address((sys_addr_t)(uintptr_t)recomp_mem_chunks[j]);
+                        ok = false;
+                        break;
+                    }
+                    recomp_mem_chunks[i] = (uint8_t *)(uintptr_t)base;
                 }
-                recomp_mem_chunks[i] = (uint8_t *)(uintptr_t)base;
-            }
-            if (ok) {
-                recomp_chunk_shift = shift;
-                recomp_mem = recomp_mem_chunks[0];
-                g_reserved_base = (sys_addr_t)(uintptr_t)recomp_mem;
-                LOG("mem: VA reservada en %u chunks de %u MiB", n, unsigned(chunk >> 20));
+                if (ok) {
+                    recomp_chunk_shift = shift;
+                    recomp_mem = recomp_mem_chunks[0];
+                    g_reserved_base = (sys_addr_t)(uintptr_t)recomp_mem;
+                    LOG("mem: VA reservada en %u chunks de %u MiB (flags=%llx align=%x)", n, unsigned(chunk >> 20),
+                        (unsigned long long)flagsets[v], (unsigned)aligns[v]);
+                }
             }
         }
         if (!ok) fatal("mem: sys_mmapper_allocate_address falhou em todos os tamanhos (80010010?)");

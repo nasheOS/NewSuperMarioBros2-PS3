@@ -189,6 +189,7 @@ int main(int argc, char **argv) {
     os::make_dirs(os::data_dir());
     std::string log_path = os::join(os::data_dir(), "nsmb2.log");
     log_init(log_path.c_str());
+    mem::init();  // PS3: reservar la VA mmapper antes de que GCM/audio/malloc fragmenten el pool
     run_thunk(nullptr);
     return 0;
 }
