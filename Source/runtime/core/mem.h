@@ -29,13 +29,13 @@ void commit(uint32_t addr, uint32_t size);
 void decommit(uint32_t addr, uint32_t size);
 bool is_committed(uint32_t addr);
 
-inline uint8_t *ptr(uint32_t a) { return recomp_mem + a; }
+inline uint8_t *ptr(uint32_t a) { return recomp_gptr(a); }
 inline uint32_t read32(uint32_t a) { return rd32(a); }
 inline uint32_t read16(uint32_t a) { return rd16(a); }
-inline uint32_t read8(uint32_t a) { return recomp_mem[a]; }
+inline uint32_t read8(uint32_t a) { return recomp_gptr(a)[0]; }
 inline void write32(uint32_t a, uint32_t v) { wr32(a, v); }
 inline void write16(uint32_t a, uint32_t v) { wr16(a, v); }
-inline void write8(uint32_t a, uint32_t v) { recomp_mem[a] = uint8_t(v); }
+inline void write8(uint32_t a, uint32_t v) { recomp_gptr(a)[0] = uint8_t(v); }
 inline uint64_t read64(uint32_t a) { return uint64_t(read32(a)) | (uint64_t(read32(a + 4)) << 32); }
 inline void write64(uint32_t a, uint64_t v) {
     write32(a, uint32_t(v));

@@ -63,6 +63,17 @@ extern const RecompEntry recomp_functions[];
 extern const size_t recomp_function_count;
 
 extern uint8_t *recomp_mem;
+#if defined(_PS3)
+/* La ventana invitada puede reservarse en trozos (la reserva contigua de 512 MiB
+ * puede fallar con 80010010): recomp_gptr traduce direccion invitada -> host. */
+extern uint8_t *recomp_mem_chunks[8];
+extern uint32_t recomp_chunk_shift;
+RECOMP_INLINE uint8_t *recomp_gptr(uint32_t a) {
+    return recomp_mem_chunks[a >> recomp_chunk_shift] + (a & ((1u << recomp_chunk_shift) - 1u));
+}
+#else
+RECOMP_INLINE uint8_t *recomp_gptr(uint32_t a) { return recomp_mem + a; }
+#endif
 
 void recomp_svc(Ctx *ctx, uint32_t imm, uint32_t addr);
 /* NSMB2-X360 (NSMB2-15): chamado pelo codigo gerado quando a trava do sistema (0x00115190) le o estado 0, que o
@@ -100,20 +111,20 @@ RECOMP_INLINE void wr32(uint32_t a, uint32_t v) { __storewordbytereverse(v, (int
 RECOMP_INLINE void wr16(uint32_t a, uint32_t v) { __storeshortbytereverse((unsigned short)v, (int)a, recomp_mem); }
 #elif defined(_PS3)
 /* PPU is big-endian: guest memory is little-endian. Use memcpy for unaligned-safe access. */
-RECOMP_INLINE uint32_t rd32(uint32_t a) { uint32_t v; memcpy(&v, recomp_mem + a, 4); return ((v & 0x000000FFu) << 24) | ((v & 0x0000FF00u) << 8) | ((v & 0x00FF0000u) >> 8) | ((v & 0xFF000000u) >> 24); }
-RECOMP_INLINE uint32_t rd16(uint32_t a) { uint16_t v; memcpy(&v, recomp_mem + a, 2); return (uint16_t)((v >> 8) | (v << 8)); }
-RECOMP_INLINE void wr32(uint32_t a, uint32_t v) { v = ((v & 0x000000FFu) << 24) | ((v & 0x0000FF00u) << 8) | ((v & 0x00FF0000u) >> 8) | ((v & 0xFF000000u) >> 24); memcpy(recomp_mem + a, &v, 4); }
-RECOMP_INLINE void wr16(uint32_t a, uint32_t v) { uint16_t h = (uint16_t)((v >> 8) | (v << 8)); memcpy(recomp_mem + a, &h, 2); }
+RECOMP_INLINE uint32_t rd32(uint32_t a) { uint32_t v; memcpy(&v, recomp_gptr(a), 4); return ((v & 0x000000FFu) << 24) | ((v & 0x0000FF00u) << 8) | ((v & 0x00FF0000u) >> 8) | ((v & 0xFF000000u) >> 24); }
+RECOMP_INLINE uint32_t rd16(uint32_t a) { uint16_t v; memcpy(&v, recomp_gptr(a), 2); return (uint16_t)((v >> 8) | (v << 8)); }
+RECOMP_INLINE void wr32(uint32_t a, uint32_t v) { v = ((v & 0x000000FFu) << 24) | ((v & 0x0000FF00u) << 8) | ((v & 0x00FF0000u) >> 8) | ((v & 0xFF000000u) >> 24); memcpy(recomp_gptr(a), &v, 4); }
+RECOMP_INLINE void wr16(uint32_t a, uint32_t v) { uint16_t h = (uint16_t)((v >> 8) | (v << 8)); memcpy(recomp_gptr(a), &h, 2); }
 #else
 RECOMP_INLINE uint32_t rd32(uint32_t a) { uint32_t v; memcpy(&v, recomp_mem + a, 4); return v; }
 RECOMP_INLINE uint32_t rd16(uint32_t a) { uint16_t v; memcpy(&v, recomp_mem + a, 2); return v; }
 RECOMP_INLINE void wr32(uint32_t a, uint32_t v) { memcpy(recomp_mem + a, &v, 4); }
 RECOMP_INLINE void wr16(uint32_t a, uint32_t v) { uint16_t h = (uint16_t)v; memcpy(recomp_mem + a, &h, 2); }
 #endif
-RECOMP_INLINE uint32_t rd8(uint32_t a) { return recomp_mem[a]; }
+RECOMP_INLINE uint32_t rd8(uint32_t a) { return recomp_gptr(a)[0]; }
 RECOMP_INLINE uint32_t rds16(uint32_t a) { return (uint32_t)(int32_t)(int16_t)rd16(a); }
 RECOMP_INLINE uint32_t rds8(uint32_t a) { return (uint32_t)(int32_t)(int8_t)rd8(a); }
-RECOMP_INLINE void wr8(uint32_t a, uint32_t v) { recomp_mem[a] = (uint8_t)v; }
+RECOMP_INLINE void wr8(uint32_t a, uint32_t v) { recomp_gptr(a)[0] = (uint8_t)v; }
 
 /* ---- deslocamentos por registrador (quantidade = byte baixo do registrador) ---- */
 

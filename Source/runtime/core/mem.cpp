@@ -5,6 +5,10 @@
 #endif
 
 uint8_t *recomp_mem = nullptr;
+#if defined(_PS3)
+uint8_t *recomp_mem_chunks[8] = {0};
+uint32_t recomp_chunk_shift = 29;  // 512 MiB en un trozo; se baja si LV2 no alcanza (80010010)
+#endif
 
 namespace mem {
 
@@ -34,9 +38,37 @@ void init() {
 #if defined(_PS3)
     g_page_memory = new sys_memory_t[MAPPER_PAGES];
     memset(g_page_memory, 0xFF, sizeof(sys_memory_t) * MAPPER_PAGES);
-    int rc = sys_mmapper_allocate_address((size_t)SPACE, SYS_MEMORY_PAGE_SIZE_64K, COMMIT_GRAIN, &g_reserved_base);
-    if (rc != CELL_OK) fatal("mem: sys_mmapper_allocate_address falhou (%08x)", (unsigned)rc);
-    recomp_mem = (uint8_t *)(uintptr_t)g_reserved_base;
+    // La reserva contigua de 512 MiB puede fallar con 80010010 (ENOMEM) segun el
+    // estado del pool de VA de LV2: probar en trozos decrecientes (512/256/128/64 MiB).
+    {
+        static const uint32_t sizes[4] = {0x20000000u, 0x10000000u, 0x08000000u, 0x04000000u};
+        bool ok = false;
+        for (int t = 0; t < 4 && !ok; t++) {
+            uint32_t chunk = sizes[t];
+            uint32_t n = uint32_t(SPACE / chunk);
+            uint32_t shift = 0;
+            while ((1u << shift) < chunk) shift++;
+            ok = true;
+            for (uint32_t i = 0; i < n; i++) {
+                sys_addr_t base = 0;
+                int rc = sys_mmapper_allocate_address((size_t)chunk, SYS_MEMORY_PAGE_SIZE_64K, COMMIT_GRAIN, &base);
+                if (rc != CELL_OK) {
+                    LOG("mem: allocate_address chunk %u de %u MiB falhou (%08x)", i, unsigned(chunk >> 20), (unsigned)rc);
+                    for (uint32_t j = 0; j < i; j++) sys_mmapper_free_address((sys_addr_t)(uintptr_t)recomp_mem_chunks[j]);
+                    ok = false;
+                    break;
+                }
+                recomp_mem_chunks[i] = (uint8_t *)(uintptr_t)base;
+            }
+            if (ok) {
+                recomp_chunk_shift = shift;
+                recomp_mem = recomp_mem_chunks[0];
+                g_reserved_base = (sys_addr_t)(uintptr_t)recomp_mem;
+                LOG("mem: VA reservada en %u chunks de %u MiB", n, unsigned(chunk >> 20));
+            }
+        }
+        if (!ok) fatal("mem: sys_mmapper_allocate_address falhou em todos os tamanhos (80010010?)");
+    }
 #elif defined(_XBOX)
     void *p = VirtualAlloc(NULL, (SIZE_T)SPACE, MEM_RESERVE | MEM_TOP_DOWN | MEM_LARGE_PAGES, PAGE_READWRITE);
     if (!p) p = VirtualAlloc(NULL, (SIZE_T)SPACE, MEM_RESERVE | MEM_TOP_DOWN, PAGE_READWRITE);
@@ -65,7 +97,7 @@ void commit(uint32_t addr, uint32_t size) {
             sys_memory_t id = 0;
             int rc = sys_mmapper_allocate_memory(COMMIT_GRAIN, SYS_MEMORY_PAGE_SIZE_64K, &id);
             if (rc != CELL_OK) fatal("mem: allocate_memory 64K falhou em %08x (%08x)", uint32_t(a), (unsigned)rc);
-            rc = sys_mmapper_map_memory(g_reserved_base + (sys_addr_t)a, id, SYS_MEMORY_ACCESS_RIGHT_ANY);  // 475: no existe _RW
+            rc = sys_mmapper_map_memory((sys_addr_t)(uintptr_t)recomp_gptr(uint32_t(a)), id, SYS_MEMORY_ACCESS_RIGHT_ANY);  // 475: no existe _RW
             if (rc != CELL_OK) {
                 sys_mmapper_free_memory(id);
                 fatal("mem: map_memory falhou em %08x (%08x)", uint32_t(a), (unsigned)rc);
@@ -80,7 +112,7 @@ void commit(uint32_t addr, uint32_t size) {
         if (!VirtualAlloc(recomp_mem + a, COMMIT_GRAIN, MEM_COMMIT, PAGE_READWRITE))
             fatal("mem: nao foi possivel confirmar %08x (%u)", uint32_t(a), unsigned(GetLastError()));
 #endif
-        memset(recomp_mem + a, 0, COMMIT_GRAIN);
+        memset(recomp_gptr(uint32_t(a)), 0, COMMIT_GRAIN);
         set_bits(uint32_t(a), COMMIT_GRAIN, true);
     }
 }
@@ -89,7 +121,7 @@ void decommit(uint32_t addr, uint32_t size) {
     if (!size) return;
     // The emulated 3DS decommit operation zeroes pages but retains their host mappings.
     for (uint64_t a = addr; a < uint64_t(addr) + size; a += PAGE)
-        if (is_committed(uint32_t(a))) memset(recomp_mem + a, 0, PAGE);
+        if (is_committed(uint32_t(a))) memset(recomp_gptr(uint32_t(a)), 0, PAGE);
 }
 
 bool is_committed(uint32_t addr) {
@@ -100,9 +132,22 @@ bool is_committed(uint32_t addr) {
 
 bool guest_address(const void *host, uint32_t *out) {
     const uint8_t *p = (const uint8_t *)host;
+#if defined(_PS3)
+    for (uint32_t i = 0; i < 8; i++) {
+        const uint8_t *b = recomp_mem_chunks[i];
+        if (!b) continue;
+        uint32_t chunk = 1u << recomp_chunk_shift;
+        if (p >= b && uint64_t(p - b) < chunk) {
+            *out = (i << recomp_chunk_shift) + uint32_t(p - b);
+            return true;
+        }
+    }
+    return false;
+#else
     if (p < recomp_mem || uint64_t(p - recomp_mem) >= SPACE) return false;
     *out = uint32_t(p - recomp_mem);
     return true;
+#endif
 }
 
 }  // namespace mem
