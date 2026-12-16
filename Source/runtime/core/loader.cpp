@@ -19,8 +19,12 @@ GameImage load_game() {
     if (text_addr != mem::CODE_BASE) fatal("endereco de codigo inesperado %08x", text_addr);
     uint64_t code_end = mem::page_up(uint64_t(text_addr) + code.size());
     uint64_t bss_end = mem::page_up(uint64_t(g.data_end) + g.bss_size);
+    LOG("loader: texto %08x codigo=%u data_end=%08x bss=%08x commit=%08x-%08x", text_addr, unsigned(code.size()),
+        g.data_end, g.bss_size, text_addr, uint32_t(std::max(code_end, bss_end)));
     mem::commit(text_addr, uint32_t(std::max(code_end, bss_end) - text_addr));
+    LOG("loader: commit ok, copiando codigo...");
     memcpy(mem::ptr(text_addr), &code[0], code.size());
+    LOG("loader: codigo copiado, zerando bss...");
     memset(mem::ptr(g.data_end), 0, size_t(bss_end - g.data_end));
     LOG("carregado %s: codigo %08x-%08x, .bss ate %08x, pilha %#x, prioridade %#x", g.title.c_str(), text_addr,
         uint32_t(text_addr + code.size()), uint32_t(g.data_end + g.bss_size), g.stack_size, g.main_priority);

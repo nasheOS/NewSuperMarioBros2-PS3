@@ -102,6 +102,7 @@ void init() {
 void commit(uint32_t addr, uint32_t size) {
     if (!size) return;
     if (uint64_t(addr) + size > SPACE) fatal("mem: regiao %08x+%08x fora da janela", addr, size);
+    if (size >= 0x100000) LOG("mem: commit %08x+%08x comecando...", addr, size);
     uint32_t start = addr & ~(COMMIT_GRAIN - 1);
     uint64_t end = (uint64_t(addr) + size + COMMIT_GRAIN - 1) & ~uint64_t(COMMIT_GRAIN - 1);
     // confirma so o que ainda nao foi (no Xbox as paginas de 64 KB nao podem ser confirmadas duas vezes por partes)

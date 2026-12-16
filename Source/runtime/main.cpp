@@ -45,6 +45,7 @@ bool selftest_bss(const GameImage &image) {
     *mem::ptr(start + size) = 0x37;
     Ctx state;
     memset(&state, 0, sizeof(state));
+    LOG("autoteste BSS: executando rotina recompilada %08x (bss %08x+%08x)...", address, start, size);
     fn(&state);
     bool cleared = true;
     for (uint32_t i = 0; i < size && cleared; i++) cleared = mem::ptr(start)[i] == 0;
@@ -156,12 +157,17 @@ void run() {
     open_game_dump();
     mem::init();
     GameImage image = load_game();
+#if defined(_PS3)
+    watchdog::start();  // temprano: latido/dumps si el codigo recompilado se cuelga en los autotests
+#endif
     bool bss = selftest_bss(image);
     bool colors = selftest_colors();
     if (!bss) fatal("o codigo recompilado nao passou no autoteste da rotina de BSS");
     (void)colors;
     LOG("inicio: kernel");
+#if !defined(_PS3)
     watchdog::start();
+#endif
     profiler::start();
 #if !defined(_PS3)
     {
